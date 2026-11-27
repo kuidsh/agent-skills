@@ -4,7 +4,7 @@ description: ERC-8004 Agent Trust Protocol for AI agent identity, reputation, an
 license: Apache-2.0
 metadata:
   author: celo-org
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # ERC-8004: Agent Trust Protocol
@@ -27,7 +27,7 @@ ERC-8004 establishes trust infrastructure for autonomous AI agents, enabling the
 |----------|---------|---------------|
 | **Identity Registry** | Agent discovery via ERC-721 NFTs | `register()`, `tokenURI()`, `getAgentWallet()`, `setMetadata()`, `getMetadata()` |
 | **Reputation Registry** | Feedback and attestations | `giveFeedback()`, `revokeFeedback()`, `readFeedback()`, `readAllFeedback()`, `getSummary()`, `appendResponse()`, `getClients()` |
-| **Validation Registry** | Verification hooks | Custom validators |
+| **Validation Registry** (preview) | Independent checks of agent work | `validationRequest()`, `validationResponse()`, `getValidationStatus()`, `getSummary()` |
 
 ### Protocol Stack Position
 
@@ -47,7 +47,7 @@ Communication Layer (A2A, MCP)
 npm install viem
 ```
 
-> ABIs are available at `skills/8004/references/identity-registry-abi.json` and `skills/8004/references/reputation-registry-abi.json`.
+> ABIs are available at `skills/8004/references/identity-registry-abi.json`, `skills/8004/references/reputation-registry-abi.json` and `skills/8004/references/validation-registry-abi.json`.
 
 ## Contract Addresses
 
@@ -438,9 +438,9 @@ async function payTrustedAgent(agentId, serviceUrl) {
 }
 ```
 
-## Validation Registry
+## Validation Registry (preview)
 
-For high-stakes operations, use Validation Registry for additional verification:
+For high-stakes operations, ask an independent validator to check an agent's work. The agent's owner calls `validationRequest(validator, agentId, requestURI, requestHash)`; only that validator can answer with `validationResponse(requestHash, 0-100, responseURI, responseHash, tag)`; anyone reads `getValidationStatus(requestHash)` or `getSummary(agentId, trustedValidators, tag)`.
 
 | Model | Mechanism | Best For |
 |-------|-----------|----------|
@@ -448,6 +448,8 @@ For high-stakes operations, use Validation Registry for additional verification:
 | **Crypto-economic** | Stake + slashing | Medium-stake financial |
 | **zkML** | Zero-knowledge proofs | Privacy-preserving |
 | **TEE Attestation** | Hardware isolation | High-assurance |
+
+> The Validation Registry spec is still being revised, so no Celo address is listed here. Take it from the [contracts repo](https://github.com/erc-8004/erc-8004-contracts) and verify that its `getIdentityRegistry()` returns the Identity Registry above before use. Interface, verification code, examples and pitfalls (always pass trusted validators to `getSummary`; answers can be overwritten): [references/validation-registry.md](references/validation-registry.md).
 
 ## Celo Network Reference
 
